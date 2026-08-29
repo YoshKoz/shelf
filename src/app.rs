@@ -313,12 +313,12 @@ impl App {
             let file_name = form.original_file.clone();
             let mut item = form.to_item(file_name.clone());
             // Preserve original created date
-            if let Ok(old) = storage::read_item(&storage::item_path(&self.data_dir, &file_name))
-            {
+            match storage::read_item(&storage::item_path(&self.data_dir, &file_name))
+            { Ok(old) => {
                 item.created = old.created;
-            } else if let Some(db_item) = self.items.iter().find(|i| i.file_name == file_name) {
+            } _ => if let Some(db_item) = self.items.iter().find(|i| i.file_name == file_name) {
                 item.created = db_item.created;
-            }
+            }}
             item.modified = chrono::Local::now().date_naive();
             item.file_name = file_name.clone();
 
